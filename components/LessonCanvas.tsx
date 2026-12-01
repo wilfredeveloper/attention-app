@@ -44,7 +44,7 @@ import {
 import { headingOf } from "@/lib/lab/story/prompt";
 import { LessonHud, useHudTakesPick } from "@/components/canvas/LessonHud";
 import BoardChat from "@/components/canvas/BoardChat";
-import { attachBoard, attachLesson, attachPage, gloss, hudSounds, peekGloss, sourceOf, subscribe as glossSubscribe } from "@/components/canvas/lessonGloss";
+import { attachBoard, attachLesson, attachPage, defFor, gloss, hudSounds, peekGloss, sourceOf, subscribe as glossSubscribe } from "@/components/canvas/lessonGloss";
 import { frameHooks } from "@/components/canvas/Frame"; // one frame for everything on the board
 import type { LabState } from "@/lib/lab/lab";
 import {
@@ -1602,12 +1602,14 @@ export default function LessonCanvas({
     return ed.getCurrentPageShapes().filter(isNote).sort((a, b) => b.props.createdAt - a.props.createdAt)[0] ?? null;
   }
 
-  /** A highlight as a clip: its words, a short label for where it is, and what finds it again. */
+  /** A highlight as a clip: its words, a short label for where it is, what finds it again, and the definition it showed. */
   function clipOf(p: Pick): Clip {
     const ed = editorRef.current!;
     const card = p.parent ? ed.getShape(p.parent) : undefined;
     const page = p.page ? ed.getShape(p.page) : undefined;
+    const def = defFor(p.range); // the definition it showed, if any, goes along into the note
     return {
+      ...(def && { def: def.def, defTerm: def.term }),
       id: newId(),
       quote: p.term.replace(/\s+/g, " ").trim(),
       where: isCard(card) ? card.props.term : isDoc(page) ? page.props.title : p.heading || lessonTitle,

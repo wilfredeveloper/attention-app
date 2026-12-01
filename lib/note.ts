@@ -32,6 +32,8 @@ export type Clip = {
   thread?: string; // taken from a tutor answer: its thread's id (then card, page, relX and relY are unused)
   weight?: ClipWeight; // how much the lab leans on it; absent = the default (moderate)
   use?: string; // a model-suggested way to use this passage, picked from the lab's dial; takes the place of the weight when set
+  def?: string; // the definition the highlight showed when it was clipped (the HUD's), "" or absent = none
+  defTerm?: string; // the term that definition is for (it may be only part of the quote)
 };
 
 // ---- the document ----

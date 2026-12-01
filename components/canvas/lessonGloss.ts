@@ -101,6 +101,22 @@ export const clearKept = () => set({ kept: [], hover: null });
 /** The definition showing for the highlight right now, if it has one: the tutor's window opens with it. */
 export const peekGloss = () => (state.shown && !state.shown.none && state.shown.def ? state.shown.def : undefined);
 /** Ask again for a live definition that didn't come back. */
+/** The definition showing or kept for a highlight's words, if any: what → Note carries into its clip. The one showing comes first;
+    the range may be wider than what was defined (a highlight grown to whole maths), so overlapping is enough. */
+export function defFor(range: Range): { term: string; def: string } | undefined {
+  const s = state.shown;
+  if (s && !s.none && s.def && (overlaps(s.range, range) || overlaps(s.lock, range))) return { term: s.term, def: s.def };
+  const k = state.kept.find((k) => k.def && overlaps(k.lock, range));
+  return k && { term: k.term, def: k.def };
+}
+/** Whether two ranges share any text; false for ranges in different documents. */
+function overlaps(a: Range, b: Range) {
+  try {
+    return a.compareBoundaryPoints(Range.END_TO_START, b) < 0 && a.compareBoundaryPoints(Range.START_TO_END, b) > 0;
+  } catch {
+    return false;
+  }
+}
 export const askAgain = () => state.shown && void writeLive(state.shown);
 export const soundOn = () => isSoundOn();
 export function toggleSound() {

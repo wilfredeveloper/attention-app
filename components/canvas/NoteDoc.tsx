@@ -17,7 +17,7 @@ import { AUTHOR, CLIP, DEFAULT_WEIGHT, TUTOR_MIME, clipFromTutor, type Clip, typ
 /** Set on a transaction that brings in the note as it changed outside the editor. */
 const EXTERNAL = "noteExternal";
 
-const CLIP_FIELDS: (keyof Clip)[] = ["id", "quote", "where", "around", "heading", "card", "page", "relX", "relY", "thread", "weight", "use"];
+const CLIP_FIELDS: (keyof Clip)[] = ["id", "quote", "where", "around", "heading", "card", "page", "relX", "relY", "thread", "weight", "use", "def", "defTerm"];
 
 /** A clip: a passage from the board, inline in the text where it was dropped. Its ↗ goes to where it
     came from, its ✕ takes it out (data-act, answered by NoteDoc's onAct). */
@@ -46,6 +46,7 @@ const ClipNode = Node.create({
         ["button", { type: "button", "data-act": "go", title: "Go to where it came from", "aria-label": "Go to where this clip came from" }, "↗"],
         ["button", { type: "button", "data-act": "x", title: "Remove this clip", "aria-label": "Remove this clip" }, "✕"],
       ],
+      ...(c.def ? [["span", { class: "cv-clip-def" }, c.defTerm && c.defTerm !== c.quote ? `${c.defTerm}: ${c.def}` : c.def]] : []),
     ];
   },
   renderText({ node }) {
