@@ -350,7 +350,7 @@
    the line to the readout, a knob at the lock's foot opens a fan of what to do with them, and a rail at the screen's edge maps
    the kept definitions over the lesson. It takes no pointer events but on its knob, ticks and buttons: the board stays the board. */
 .hud-layer { --hot: #e0664f; --i2: color-mix(in srgb, var(--ink, #19221f) 66%, transparent); --i3: color-mix(in srgb, var(--ink, #19221f) 40%, transparent);
-  --i4: color-mix(in srgb, var(--ink, #19221f) 22%, transparent); position: absolute; inset: 0; z-index: 300; overflow: hidden; pointer-events: none; }
+  --i4: color-mix(in srgb, var(--ink, #19221f) 22%, transparent); position: absolute; inset: 0; z-index: 301; overflow: hidden; pointer-events: none; } /* over the mark tags (300): a tag never hides the knob */
 .hud-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hud-layer path, .hud-layer line, .hud-layer circle { fill: none; stroke-width: 1px; }
 .hud-lock { stroke: var(--i3); }
@@ -401,9 +401,14 @@
   color: var(--paper, #f4f6f2); font: 500 12px/1.3 var(--font-display, Inter, sans-serif); }
 /* the knob and its fan */
 .hud-catch { position: absolute; inset: 0; z-index: 1; pointer-events: auto; cursor: crosshair; }
-.hud-dot { position: absolute; z-index: 2; width: 14px; height: 14px; translate: -50% -50%; padding: 0; border: 1.5px solid var(--hot); border-radius: 50%;
-  background: var(--paper, #f4f6f2); pointer-events: auto; cursor: grab; touch-action: none; animation: hud-pop 140ms cubic-bezier(.2,.8,.2,1); }
-.hud-dot:hover, .hud-dot[data-open] { background: var(--hot); }
+.hud-dot { position: absolute; z-index: 2; width: 18px; height: 18px; translate: -50% -50%; padding: 0; border: 2px solid var(--paper, #f4f6f2); border-radius: 50%;
+  background: var(--hot); box-shadow: 0 0 0 1.5px var(--hot), 0 1px 4px rgb(0 0 0 / .25); pointer-events: auto; cursor: grab; touch-action: none;
+  animation: hud-pop 140ms cubic-bezier(.2,.8,.2,1); transition: scale 120ms; }
+.hud-dot::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; } /* a bigger target than it looks */
+.hud-dot:hover, .hud-dot[data-open] { scale: 1.2; }
+/* until the knob has been used once: what it does, beside it */
+.hud-hint { position: absolute; z-index: 2; translate: 14px -50%; padding: 3px 8px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  background: var(--hot); color: #fff; font: 600 11px/1.3 var(--font-display, Inter, sans-serif); animation: hud-pop 200ms cubic-bezier(.2,.8,.2,1); }
 .hud-dot:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
 .hud-layer path.hud-wedge { fill: color-mix(in srgb, var(--paper, #f4f6f2) 97%, transparent); stroke: none; }
 .hud-rim { stroke: var(--i3); }

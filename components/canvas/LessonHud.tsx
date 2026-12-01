@@ -84,6 +84,23 @@ function handlesFor(pick: HudPick, shown: Shown, notes: NoteShape[]): Handle[] {
   return [...(shown.failed ? [retry] : []), ...order.filter((h): h is Handle => !!h)];
 }
 
+/** Whether the knob has ever been used here: until it has, a hint beside it says what it does. */
+const USED_KEY = "hud-knob-used";
+const wasUsed = () => {
+  try {
+    return localStorage.getItem(USED_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+const markUsed = () => {
+  try {
+    localStorage.setItem(USED_KEY, "1");
+  } catch {
+    /* no storage: the hint just keeps showing */
+  }
+};
+
 const DEAD = 24; // px from the knob: nearer, nothing is chosen
 const GATE = 96; // the rim: past it, a handle with a setting opens its second fan
 const CLICK_PX = 4;
@@ -93,6 +110,7 @@ type Fan = { axis: number; x: number; y: number; chosen: number | null; sticky: 
     instead). The fan points down unless there is no room (the lab's axisFor), and spans the lab's swing. */
 function Knob({ cx, cy, handles, wrap }: { cx: number; cy: number; handles: Handle[]; wrap: RefObject<HTMLDivElement | null> }) {
   const [fan, setFan] = useState<Fan | null>(null);
+  const [used, setUsed] = useState(wasUsed);
   const moved = useRef(false);
   const local = (e: { clientX: number; clientY: number }) => {
     const r = wrap.current!.getBoundingClientRect();
@@ -173,6 +191,10 @@ function Knob({ cx, cy, handles, wrap }: { cx: number; cy: number; handles: Hand
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           if (fan?.sticky) return setFan(null);
+          if (!used) {
+            markUsed();
+            setUsed(true);
+          }
           e.currentTarget.setPointerCapture(e.pointerId);
           hudSounds()?.knobGrab(pan());
           moved.current = false;
@@ -192,6 +214,11 @@ function Knob({ cx, cy, handles, wrap }: { cx: number; cy: number; handles: Hand
           else setFan({ ...fan, sticky: true });
         }}
       />
+      {!used && !fan && (
+        <span className="hud-hint" style={{ left: cx, top: cy }}>
+          Click or pull: Explore · Ask · Note…
+        </span>
+      )}
       {fan && view && (
         <svg className="hud-fan" aria-hidden="true">
           <path className="hud-wedge" d={`M${cx} ${cy}L${at(fan.axis - SWING_RADIANS - 0.3, GATE + 84)}A${GATE + 84} ${GATE + 84} 0 0 0 ${at(fan.axis + SWING_RADIANS + 0.3, GATE + 84)}Z`} />
