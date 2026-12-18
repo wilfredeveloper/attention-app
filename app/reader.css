@@ -344,6 +344,16 @@
 .cv-hint kbd { font: 600 0.7rem var(--font-mono); background: var(--pop); color: var(--pop-ink); border-radius: 5px; padding: 1px 5px; }
 .cv-clear { border: 0; background: none; padding: 0; font: inherit; color: var(--muted); cursor: pointer; }
 .cv-clear:hover { color: var(--ink); }
+/* "Recap" — one click makes a short video of the whole lesson. A quiet accent pill, a notch above the plain links beside it. */
+.cv-recap { border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent);
+  padding: 3px 11px; border-radius: 999px; font: 600 0.82rem var(--font-display); color: var(--accent); cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+.cv-recap:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.cv-recap:disabled { opacity: 0.55; cursor: default; }
+/* the brief "nothing to recap yet" note, top-centre, fades after a few seconds */
+.cv-recap-hint { position: absolute; z-index: 400; left: 50%; top: 10px; translate: -50% 0; max-width: 32ch; text-align: center;
+  padding: 9px 16px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); box-shadow: 3px 3px 0 var(--sticker);
+  font: 500 0.86rem/1.4 var(--font-display); color: var(--ink); animation: cv-recap-hint 0.2s ease-out; }
+@keyframes cv-recap-hint { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 /* The lesson's HUD (components/canvas/LessonHud.tsx): what you highlight in the lesson is defined at once, in the margin beside it.
    The lab's instrument language on the lesson's paper: hairlines in the app's ink, and one hot colour (coral) only for what the
    hand is on, the highlight being made or a kept definition under the pointer. Brackets lock onto the words, a tether runs under
@@ -744,6 +754,9 @@
   color: var(--muted); font: 500 0.74rem/1.3 var(--font-display); }
 .cv-vid-status button { flex: none; padding: 3px 9px; border: 1.5px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .cv-vid-status button:hover { background: var(--ink); color: var(--card); }
+/* a recap card names the topics it was built from, just above its narration list */
+.cv-vid-built { flex: none; margin: 0; padding: 7px 14px; border-bottom: 1px solid var(--rule); font: 500 0.76rem/1.35 var(--font-display);
+  color: var(--muted); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .cv-vid-lines { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 8px 10px; list-style: none; }
 .cv-vid-lines li { padding: 5px 8px; border-radius: 8px; color: var(--muted); font-size: 0.84rem; line-height: 1.4; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
 .cv-vid-lines li:hover { color: var(--ink); }

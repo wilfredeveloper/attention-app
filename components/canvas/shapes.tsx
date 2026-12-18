@@ -46,7 +46,7 @@ import { NoteDoc } from "@/components/canvas/NoteDoc";
 import { FrameBar, FrameChip, frameHooks } from "@/components/canvas/Frame"; // one frame for everything on the board
 import { StopRail } from "@/components/DepthRail";
 import { dropAuthored } from "@/lib/note";
-import type { Scene, WatchJob } from "@/lib/watch";
+import { recapLine, type Scene, type WatchJob } from "@/lib/watch";
 import { stage } from "@/lib/motion";
 type Pt = { x: number; y: number };
 
@@ -1517,6 +1517,7 @@ function VideoView({ shape: s }: { shape: VideoShape }) {
             )}
           </p>
         )}
+        {job?.input.kind === "recap" && <p className="cv-vid-built" title="The topics this recap was built from">{recapLine(job.input.brief)}</p>}
         <ol className="cv-vid-lines" ref={lines}>
           {scenes.map((x, i) => (
             <li key={i} className={i === at && playing ? "on" : undefined} style={{ pointerEvents: on }} onPointerDown={mine} onClick={() => goTo(i)}>

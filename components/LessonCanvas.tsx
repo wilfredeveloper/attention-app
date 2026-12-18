@@ -375,6 +375,8 @@ export default function LessonCanvas({
   const gliding = useRef(0); // until when (ms) the camera is moving on its own: zoom then deepens nothing
   const [tutorOpen, setTutorOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [recapping, setRecapping] = useState(false); // a recap video is being asked for
+  const [recapHint, setRecapHint] = useState(false); // shown briefly when there is too little on the board to recap
   // The how-to tips over an empty board; once dismissed they stay hidden in this browser.
   const [hintGone, setHintGone] = useState(true); // read once the saved board has loaded (see below)
   const hideHint = useCallback(() => {
@@ -1282,6 +1284,42 @@ export default function LessonCanvas({
   /** Watch: a short narrated video about a highlight, in a card beside what it came from (as an Explore
       card lands). The job starts at once and the card plays each scene as it is made, the first within
       seconds (VideoView); the board keeps only the video's id, its files stay on disk. */
+  // What the learner has made of this lesson, from their board: their notes (own words and clips), the terms they
+  // opened cards on, and what they asked the tutor. Shared by watch() (one passage) and recap() (the whole lesson);
+  // the route keeps the newest few and cuts them to length.
+  const learnerOf = useCallback(
+    (ed: Editor) => {
+      const shapes = ed.getCurrentPageShapes();
+      return {
+        notes: shapes.filter(isNote).map((n) => ({ topic: docTopic(n.props.doc), text: docBody(n.props.doc), clips: docClips(n.props.doc).map((c) => c.quote) })),
+        explored: shapes.filter(isCard).map((c) => c.props.term),
+        asked: useTutor.getState().threads.filter((t) => t.course === courseSlug && t.lesson === lessonSlug).flatMap((t) => [t.selection, ...t.turns.map((x) => x.q)]),
+      };
+    },
+    [courseSlug, lessonSlug],
+  );
+
+  // Land a finished video id as a VIDEO card beside a source shape and glide to it. Shared by watch() and recap().
+  const placeVideo = useCallback(
+    (ed: Editor, o: { source: TLShape; term: string; context: string; video: string; relX: number; relY: number; parent?: string; page?: string }) => {
+      const sb = ed.getShapePageBounds(o.source.id)!;
+      const top = isDoc(o.source) ? contentTop(o.source) : o.source.y;
+      const x = sb.maxX + (o.source.id === LESSON_ID ? LANE_GUTTER : GAP_X);
+      const y = freeY(x, top + o.relY - 24, VIDEO_W, VIDEO_H, obstacles(ed, new Set([o.source.id])));
+      ed.createShape({
+        id: createShapeId(),
+        type: VIDEO,
+        x,
+        y,
+        props: { term: o.term, context: o.context, course: courseSlug, video: o.video, relX: o.relX, relY: o.relY, createdAt: Date.now(), parent: o.parent ?? "", page: o.page ?? "" },
+      });
+      const r = screen();
+      rememberHome();
+      glide({ z: 1, x: Math.min(r.w * 0.52, r.w - VIDEO_W - 40) - x, y: r.h * 0.2 - y });
+    },
+    [courseSlug, rememberHome, glide],
+  );
+
   const watch = useCallback(
     async (p: Pick) => {
       const ed = editorRef.current;
@@ -1292,46 +1330,50 @@ export default function LessonCanvas({
       const page = p.page ? ed.getShape(p.page) : undefined;
       const source = isCard(parent) ? parent : isDoc(page) ? page : ed.getShape(LESSON_ID);
       if (!source) return;
-      // What the learner has made of this lesson, so the video builds on it: their notes (own words and clips), the terms
-      // they opened cards on, and what they asked the tutor here. The route keeps the newest few and cuts them to length.
-      const shapes = ed.getCurrentPageShapes();
-      const learner = {
-        notes: shapes.filter(isNote).map((n) => ({ topic: docTopic(n.props.doc), text: docBody(n.props.doc), clips: docClips(n.props.doc).map((c) => c.quote) })),
-        explored: shapes.filter(isCard).map((c) => c.props.term),
-        asked: useTutor
-          .getState()
-          .threads.filter((t) => t.course === courseSlug && t.lesson === lessonSlug)
-          .flatMap((t) => [t.selection, ...t.turns.map((x) => x.q)]),
-      };
       const res = await fetch("/api/watch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ course: courseSlug, courseTitle, lesson: lessonTitle, term, context: p.context, heading: p.heading, learner }),
+        body: JSON.stringify({ course: courseSlug, courseTitle, lesson: lessonTitle, term, context: p.context, heading: p.heading, learner: learnerOf(ed) }),
       }).catch(() => null);
       const video = res?.ok ? ((await res.json()) as { job?: { id?: string } }).job?.id : undefined;
       if (!video) return;
-      const sb = ed.getShapePageBounds(source.id)!;
-      const top = isDoc(source) ? contentTop(source) : source.y;
-      const x = sb.maxX + (source.id === LESSON_ID ? LANE_GUTTER : GAP_X);
-      const y = freeY(x, top + p.relY - 24, VIDEO_W, VIDEO_H, obstacles(ed, new Set([source.id])));
-      const id = createShapeId();
-      ed.createShape({
-        id,
-        type: VIDEO,
-        x,
-        y,
-        props: {
-          term, context: p.context, course: courseSlug, video, relX: p.relX, relY: p.relY, createdAt: Date.now(),
-          parent: isCard(parent) ? bareId(parent.id) : "",
-          page: !isCard(parent) && isDoc(page) ? bareId(page.id) : "",
-        },
+      placeVideo(ed, {
+        source, term, context: p.context, video, relX: p.relX, relY: p.relY,
+        parent: isCard(parent) ? bareId(parent.id) : "",
+        page: !isCard(parent) && isDoc(page) ? bareId(page.id) : "",
       });
-      const r = screen();
-      rememberHome();
-      glide({ z: 1, x: Math.min(r.w * 0.52, r.w - VIDEO_W - 40) - x, y: r.h * 0.2 - y });
     },
-    [courseSlug, courseTitle, lessonSlug, lessonTitle, rememberHome, glide, clearPick],
+    [courseSlug, courseTitle, lessonTitle, clearPick, learnerOf, placeVideo],
   );
+
+  // "Recap": one short video that ties the whole lesson together. One click gathers the board + the study log; the
+  // route selects the few topics that mattered most (lib/recap.selectBrief) and the same Watch engine renders it.
+  // Too little to recap → a quiet note, no video.
+  const recap = useCallback(async () => {
+    const ed = editorRef.current;
+    if (!ed || recapping) return;
+    setRecapping(true);
+    try {
+      const res = await fetch("/api/recap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ course: courseSlug, courseTitle, lesson: lessonTitle, lessonSlug, learner: learnerOf(ed) }),
+      }).catch(() => null);
+      if (res?.status === 422) return setRecapHint(true);
+      const job = res?.ok ? ((await res.json()) as { job?: { id?: string; input?: { brief?: { title?: string } } } }).job : undefined;
+      const source = ed.getShape(LESSON_ID);
+      if (!job?.id || !source) return;
+      placeVideo(ed, { source, term: job.input?.brief?.title ?? `Your recap of ${lessonTitle}`, context: "", video: job.id, relX: 0, relY: 0 });
+    } finally {
+      setRecapping(false);
+    }
+  }, [courseSlug, courseTitle, lessonSlug, lessonTitle, recapping, learnerOf, placeVideo]);
+  // the "nothing to recap yet" note clears itself
+  useEffect(() => {
+    if (!recapHint) return;
+    const t = setTimeout(() => setRecapHint(false), 4500);
+    return () => clearTimeout(t);
+  }, [recapHint]);
 
   /** Ask the tutor about a highlight, at a depth; the answer opens in the margin. */
   const askTutor = useCallback(
@@ -2536,6 +2578,14 @@ export default function LessonCanvas({
           <button className="cv-clear" onClick={() => setLinkBar(true)} title="Open a web page on the board (U, or paste a link onto the board)">
             Open a link
           </button>
+          <button
+            className="cv-recap"
+            onClick={recap}
+            disabled={recapping}
+            title="One short video that ties this lesson together: what you kept, asked about and stumbled on"
+          >
+            {recapping ? "Recap…" : "✦ Recap"}
+          </button>
           <div className="cv-vibes" role="radiogroup" aria-label="Board look">
             {VIBES.map((v) => (
               <button
@@ -2594,6 +2644,11 @@ export default function LessonCanvas({
           {linkBar && <LinkBar open={openLink} close={() => setLinkBar(false)} />}
           {editor && tags.length > 0 && <MarkTags editor={editor} tags={tags} go={(t) => goToMark.current(t)} />}
           <ReturnPanel courseSlug={courseSlug} courseTitle={courseTitle} lessonSlug={lessonSlug} lessonTitle={lessonTitle} view="canvas" />
+          {recapHint && (
+            <div className="cv-recap-hint" role="status">
+              Nothing to recap yet — read a little, clip a passage or ask something, then try again.
+            </div>
+          )}
           {backs > 0 && (
             <div className="cv-hud">
               <button onClick={goBack} className="cv-back" title="Back to where you were before the last jump, zoom included">

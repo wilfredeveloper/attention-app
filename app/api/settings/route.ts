@@ -2,7 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { LEARNING } from "@/lib/paths";
 import { FEATURES, MODELS, type Model, getSettings, saveSettings, validate } from "@/lib/models";
-import type { WatchJob } from "@/lib/watch";
+import { jobTitle, type WatchJob } from "@/lib/watch";
 import type { Call } from "@/lib/calls";
 import { isLocalRequest, notLocal } from "@/lib/local";
 
@@ -76,6 +76,7 @@ type WatchStat = { n: number; secs: number; latest: { course: string; id: string
 
 /** The videos made in the last DAYS, by "model|effort" ("opus|high"): how many, their median time from ▶ Watch to
     the whole video, and the newest one. A video made before the effort was saved on its job isn't counted. */
+const cutTitle = (s: string) => (s.length > 80 ? `${s.slice(0, 79)}…` : s);
 async function watched(): Promise<Record<string, WatchStat>> {
   const since = Date.now() - DAYS * 86_400_000;
   const groups = new Map<string, { job: WatchJob; secs: number; scenes: number }[]>();
@@ -96,7 +97,7 @@ async function watched(): Promise<Record<string, WatchStat>> {
     out[key] = {
       n: vs.length,
       secs: median(vs.map((v) => v.secs)),
-      latest: { course: last.job.course, id: last.job.id, term: last.job.input.term.length > 80 ? `${last.job.input.term.slice(0, 79)}…` : last.job.input.term, scenes: last.scenes, secs: last.secs },
+      latest: { course: last.job.course, id: last.job.id, term: cutTitle(jobTitle(last.job.input)), scenes: last.scenes, secs: last.secs },
     };
   }
   return out;
