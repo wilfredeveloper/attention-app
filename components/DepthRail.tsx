@@ -1,7 +1,7 @@
 "use client";
 
 // The tutor window's depth handle on the canvas (TutorPanel with `hud`): a knob on a rail with a stop per depth, Simple / Mid /
-// Deep. Its looks are in app/reader.css (.th-rail).
+// Deep, and Test me. Its looks are in app/reader.css (.th-rail).
 
 import { useRef, useState } from "react";
 import type { Sounds } from "@/lib/lab/text/sound/sounds";
@@ -13,7 +13,8 @@ export type TutorHud = { gloss: () => string | undefined; sounds: () => Sounds |
 
 const LEVELS = Object.keys(LEVEL_LABEL) as TutorLevel[];
 
-/** The tutor's depth handle: Simple / Mid / Deep. have: the depths already read, marked with a dot. */
+/** The tutor's depth handle: Simple / Mid / Deep, then Test me (the tutor asks the questions). have: the depths already read, marked
+    with a dot. */
 export function DepthRail({ level, have, onChange }: { level: TutorLevel; have: TutorLevel[]; onChange: (level: TutorLevel) => void }) {
   return (
     <StopRail
@@ -21,7 +22,7 @@ export function DepthRail({ level, have, onChange }: { level: TutorLevel; have: 
       at={LEVELS.indexOf(level)}
       have={LEVELS.flatMap((l, i) => (have.includes(l) ? [i] : []))}
       onChange={(i) => onChange(LEVELS[i])}
-      label="How deep the explanation goes"
+      label="How deep the explanation goes, or Test me"
     />
   );
 }

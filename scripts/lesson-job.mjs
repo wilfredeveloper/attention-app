@@ -50,10 +50,10 @@ const system = (fresh) => `You are running UNATTENDED. The learner ${fresh ? 'st
 - Never ask the learner anything and never wait for a reply. Where the teaching rules say to ask first (answers owed from the last lesson, "your turn" prompts, unclear preferences), decide from the evidence instead and say in NOTES.md what you assumed.
 - Follow ${LEARNING}/CLAUDE.md "Start of every teaching session" in full, including running the digest and reading app-data/digest.md.
 ${fresh
-  ? `- This is a NEW course. Its folder (${COURSE_DIR}) is already made, with assets/ linked. Write MISSION.md from the learner's topic and note, marked as a draft awaiting the learner's confirmation, then RESOURCES.md and NOTES.md, following the teach skill.
+  ? `- This is a NEW course. Its folder (${COURSE_DIR}) is already made, with assets/ linked. Write MISSION.md from the learner's topic and note, marked as a draft awaiting the learner's confirmation, then SKILLS.md (the skill map, its levels placed from the topic and note and marked not yet tested), RESOURCES.md and NOTES.md, following the teach skill.
 - Build lesson 1 in lessons/ plus its cheat sheet in reference/. Never more than one lesson.
 - Then the bookkeeping: the course's NOTES.md log and index.html, a row for the course in the Courses table of ${LEARNING}/CLAUDE.md and in PROGRESS.md, then rebuild the library.`
-  : `- Answers the learner owes: treat the logged evidence (the digest and app-data/: quiz results, recalls, questions, cards opened) as their answers, plus their note if this prompt has one. Write the learning record from that.
+  : `- Answers the learner owes: treat the logged evidence (the digest and app-data/: quiz results, recalls, questions, cards opened) as their answers, plus their note if this prompt has one. Write the learning record from that, then update SKILLS.md from the same evidence (make it if the course has none yet).
 - Build exactly ONE next lesson in lessons/ (the next number), plus the reference updates it needs. Never more than one.
 - Then the bookkeeping: the course's NOTES.md log, its index.html, its row in PROGRESS.md, then rebuild the library.`}
 - Shell: only these commands are allowed, typed exactly like this:

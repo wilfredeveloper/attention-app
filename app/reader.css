@@ -102,7 +102,7 @@
 /* the depth handle */
 .th-rail { position: relative; height: 36px; margin: 2px 24px 18px; outline: none; touch-action: none; cursor: pointer; user-select: none; }
 .th-rail::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 1px; background: var(--i3); }
-.th-stop { position: absolute; top: 0; translate: -50% 0; padding: 20px 6px 0; border: 0; background: none; font: 500 0.74rem/1 var(--font-display); color: var(--muted); cursor: pointer; }
+.th-stop { position: absolute; top: 0; translate: -50% 0; padding: 20px 6px 0; border: 0; background: none; font: 500 0.74rem/1 var(--font-display); color: var(--muted); cursor: pointer; white-space: nowrap; }
 .th-stop::before { content: ""; position: absolute; left: 50%; top: 4px; width: 1px; height: 9px; background: var(--i3); }
 .th-stop[data-have]::before { top: 6px; width: 5px; height: 5px; translate: -50% 0; border-radius: 50%; background: var(--i2); } /* read already */
 .th-stop[data-on] { color: var(--ink); font-weight: 600; }

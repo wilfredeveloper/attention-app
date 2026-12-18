@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEmbeddedCourse } from "@/lib/embedded";
 import NextLesson from "@/components/NextLesson";
+import SkillMap from "@/components/SkillMap";
+
+export const dynamic = "force-dynamic"; // the skill map is read from SKILLS.md on each visit
 
 export default async function CourseMap({
   params,
@@ -56,24 +59,27 @@ export default async function CourseMap({
             </div>
           </div>
 
-          {c.reference.length > 0 && (
-            <aside className="archive-aside">
-              <p className="aside-heading">Cheat sheets</p>
-              <div className="aside-series">
-                {c.reference.map((r) => (
-                  <a
-                    key={r.slug}
-                    href={`/courses/${c.slug}/reference/${r.file}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span>{r.title}</span>
-                    <small>ref ↗</small>
-                  </a>
-                ))}
-              </div>
-            </aside>
-          )}
+          <aside className="archive-aside">
+            <SkillMap course={c.slug} />
+            {c.reference.length > 0 && (
+              <>
+                <p className="aside-heading">Cheat sheets</p>
+                <div className="aside-series">
+                  {c.reference.map((r) => (
+                    <a
+                      key={r.slug}
+                      href={`/courses/${c.slug}/reference/${r.file}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span>{r.title}</span>
+                      <small>ref ↗</small>
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
+          </aside>
         </div>
       </div>
     </div>

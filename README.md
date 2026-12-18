@@ -7,7 +7,7 @@ last one: what you highlighted, asked about, got wrong in a quiz or looked up tw
 You read a lesson on a pan-and-zoom board. Highlight anything you don't follow and:
 
 - **Explore** opens a card explaining it, which you can deepen level by level, right beside the text.
-- **Ask** puts the passage to a tutor, at the depth you pick.
+- **Ask** puts the passage to a tutor, at the depth you pick, or with **Test me** has the tutor question you on it.
 - **→ Note** clips it into a sticky note for your own writing.
 - **Steer live** *(optional)* writes an explanation live that you steer as you read.
 - **▶ Watch** *(optional)* makes a short narrated video about it.
@@ -98,6 +98,8 @@ Edit any of these by hand; the next lesson run reads them. The app publishes a c
 ## Credits
 
 The `/teach` flow (`skills/teach`) started from [Matt Pocock's teach skill](https://x.com/mattpocockuk/status/2063988995692900439).
+Its skill map, its strict evaluation rules and the tutor's **Test me** mode follow Jane Street's
+[socratic-tutor skill](https://github.com/janestreet/agent_skills/tree/main/socratic-tutor) (MIT).
 
 The Steer live lab (`lib/lab`) is adapted from [chuanqisun/spaceship](https://github.com/chuanqisun/spaceship)
 (MIT, see `lib/lab/LICENSE`).

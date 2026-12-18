@@ -21,6 +21,7 @@ const FEATURES: { key: string; what: string }[] = [
   { key: "ask.simple", what: "Reader tutor · simple" },
   { key: "ask.mid", what: "Reader tutor · mid" },
   { key: "ask.deep", what: "Reader tutor · deep" },
+  { key: "ask.test", what: "Reader tutor · test me (asks you questions)" },
   { key: "warmup", what: "Warm-up questions from your gaps" },
   { key: "recall", what: "“Recall first?” question on a reused card" },
   { key: "gloss", what: "Lesson glossary · definitions as you highlight" },

@@ -52,6 +52,23 @@ const LEVELS: Record<string, { style: string; ask: string }> = {
       "then go deep; up to about 6 paragraphs, grounded in the passage below.",
     ask: "Explain this passage in depth — the mechanism behind it, the maths, and why it matters here.",
   },
+  // Not a depth: the tutor tests the learner on the passage, Socratically. Its rules follow Jane Street's socratic-tutor
+  // skill (github.com/janestreet/agent_skills, MIT).
+  test: {
+    style:
+      "They asked to be TESTED on this passage, not taught. Be a strict Socratic tutor. " +
+      "Ask ONE question at a time about the idea in the passage, then stop: no hints, no example answers, nothing after the question. " +
+      "Every message you write contains exactly one question, never two, even when you follow up a wrong answer. " +
+      "Prefer questions that make them predict an outcome, explain why, find the flaw in a plausible-but-wrong claim, or apply the idea to a new case; " +
+      "recognising a definition is the weakest kind of question. " +
+      "When they answer wrongly or vaguely, do not give the answer: ask a narrower question that exposes the contradiction in their reasoning. " +
+      "A vague or partly right answer is not right; never credit them with an insight they did not express. " +
+      "Explain directly only after 2–3 failed tries at the same point, in a few sentences, then test that point again from a different angle. " +
+      "When they are right, say so in a few words and why, now and then push back (“are you sure? what about …?”), then ask a harder question. " +
+      "No flattery and no praise words. If they write “just tell me”, give the answer plainly in a short paragraph, then ask one question that checks it. " +
+      "Once they have held up on 3–4 points under questioning, say in one line that they have it, and name anything still shaky. Keep every message short.",
+    ask: "Test me on this passage: ask your first question.",
+  },
 };
 
 // The free-form board chat: the learner asks anything, with whatever the board can tell the model about
@@ -89,12 +106,20 @@ function buildPrompt(b: AskBody): string {
   if (b.selection) parts.push(`They highlighted this passage:\n"""\n${b.selection}\n"""`);
   if (b.context && b.context !== b.selection)
     parts.push(`Surrounding text, for context:\n"""\n${b.context}\n"""`);
-  for (const turn of b.history ?? [])
-    parts.push(`Earlier — they asked: ${turn.q}\nYou answered: ${turn.a}`);
+  const test = level === LEVELS.test;
+  // in a test the first turn is the tutor's opening question, and each later one is the learner's answer and the tutor's reply
+  for (const [i, turn] of (b.history ?? []).entries())
+    parts.push(
+      !test ? `Earlier — they asked: ${turn.q}\nYou answered: ${turn.a}` : i === 0 ? `You asked: ${turn.a}` : `They answered: ${turn.q}\nYou replied: ${turn.a}`,
+    );
+  const q = b.question?.trim() ?? "";
   parts.push(
-    b.question?.trim()
-      ? `Their question: ${b.question.trim()}`
-      : level.ask,
+    // "just tell me" lifts the Socratic rule for this one turn (the model alone tends to keep asking)
+    test && /\bjust tell me\b/i.test(q)
+      ? "They wrote “just tell me”. This turn, do not ask first: give the answer to your last question plainly, in a short paragraph. Then ask one question that checks it."
+      : q
+        ? `${test ? "Their answer" : "Their question"}: ${q}`
+        : level.ask,
   );
   return parts.join("\n\n");
 }
@@ -106,7 +131,7 @@ export async function POST(req: Request) {
   // stream-json with partial messages: the text goes out as it is written, and the final
   // "result" message (tokens, cost, model) is logged to calls.jsonl.
   const chat = body.mode === "chat";
-  const model = await modelFor(chat ? "chat" : `ask.${LEVELS[body.level ?? ""] ? (body.level as "simple" | "mid" | "deep") : "mid"}`);
+  const model = await modelFor(chat ? "chat" : `ask.${LEVELS[body.level ?? ""] ? (body.level as "simple" | "mid" | "deep" | "test") : "mid"}`);
   const child = spawn(
     "claude",
     [
@@ -115,7 +140,9 @@ export async function POST(req: Request) {
       "--system-prompt",
       chat
         ? "You are a helpful assistant answering one person as they study. Answer in plain Markdown."
-        : "You are a patient tutor writing for one learner. Answer in plain Markdown.",
+        : body.level === "test"
+          ? "You are a strict Socratic tutor testing one learner by asking questions. Write in plain Markdown."
+          : "You are a patient tutor writing for one learner. Answer in plain Markdown.",
       "--tools", "",
       "--strict-mcp-config",
       "--setting-sources", "",

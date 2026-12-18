@@ -386,7 +386,7 @@ export default function TutorPanel({
               <div className="rd-empty">
                 <p>
                   Select any sentence in the lesson and pick a depth (Simple, Mid or Deep). The answer appears here,
-                  written for that exact passage.
+                  written for that exact passage. Or pick Test me, and the tutor asks you questions about it instead.
                 </p>
                 <p className="rd-hint">You can keep asking follow-ups about it afterwards.</p>
                 {lessonThreads.length > 0 && (
@@ -417,7 +417,7 @@ export default function TutorPanel({
                     </blockquote>
                     <p className="rd-where">
                       {anchor.heading ? `In “${anchor.heading}” · ` : ""}
-                      {LEVEL_LABEL[anchor.level]} explanation
+                      {anchor.level === "test" ? "Testing you on it" : `${LEVEL_LABEL[anchor.level]} explanation`}
                     </p>
                   </>
                 )}
@@ -458,12 +458,12 @@ export default function TutorPanel({
                   if (e.key === "Enter" && !e.shiftKey) submitFollowUp(e);
                 }}
                 rows={1}
-                aria-label="Follow-up question"
-                placeholder="Ask a follow-up about this passage"
+                aria-label={anchor.level === "test" ? "Your answer" : "Follow-up question"}
+                placeholder={anchor.level === "test" ? "Your answer (or “just tell me”)" : "Ask a follow-up about this passage"}
                 disabled={busy}
               />
               <button type="submit" className="rd-send" disabled={busy || !input.trim()}>
-                {busy ? "Answering" : "Ask"}
+                {anchor.level === "test" ? (busy ? "Reading" : "Answer") : busy ? "Answering" : "Ask"}
               </button>
             </form>
           )}

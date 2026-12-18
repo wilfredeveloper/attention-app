@@ -14,9 +14,12 @@ course from these files alone; nothing depends on old chat history.
    gaps; use them to pick the next lesson. These files are written by the app; don't hand-edit them.
 4. Run `node {{APP}}/scripts/digest.mjs <course>` and read `app-data/digest.md` before choosing
    the next lesson: ranked gaps (failed recalls, "not yet" answers, terms opened again, quiz misses after long
-   reads), the learner's questions and notes verbatim, long card chains (a skipped prerequisite) and quiz misses.
+   reads), the learner's questions and notes verbatim, long card chains (a skipped prerequisite), quiz misses
+   and "Test me" exchanges.
 5. If the learner owes answers from the last lesson (quiz results, "your turn" prompts), ask for those first,
-   then write a learning record. Then build ONE lesson per request.
+   then write a learning record. Then update the course's skill map (`SKILLS.md`; make it if it is missing),
+   strictly, by the teach skill's rules: levels are earned on 2+ checks and drop on a failed one. Build ONE lesson
+   per request, on the map's focus.
 6. At the end, update the course's `NOTES.md` log, its `index.html`, and the course's row in `PROGRESS.md`,
    then rebuild the library front page: `python3 {{LEARNING}}/_shared/build_library.py`.
 

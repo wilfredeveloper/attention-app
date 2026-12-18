@@ -16,6 +16,7 @@ Treat the current directory as a teaching workspace. The state of their learning
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
 - `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
 - `RESOURCES.md`: A list of resources which can be explored to ground your teaching in contextual knowledge, or to acquire knowledge and wisdom. Use the format in [RESOURCES-FORMAT.md](./RESOURCES-FORMAT.md).
+- `SKILLS.md`: The skill map: the mission broken into 4 to 10 concrete subskills, each with a level from 0 to 5 and the evidence behind it, plus the current focus. It decides what the next lesson works on. Use the format in [SKILLS-FORMAT.md](./SKILLS-FORMAT.md). See [The Skill Map](#the-skill-map).
 - `./learning-records/*.md`: A directory of learning records, which capture what the user has learned. These are loosely equivalent to architectural decision records in software development - they capture non-obvious lessons and key insights that may need to be revised later, or drive future sessions. These should be used to calculate the zone of proximal development. They are titled `0001-<dash-case-name>.md`, where the number increments each time. Use the format in [LEARNING-RECORD-FORMAT.md](./LEARNING-RECORD-FORMAT.md).
 - `./lessons/*.html`: A directory of lessons. A **lesson** is a single, self-contained HTML output that teaches one tightly-scoped thing tied to the mission. This is the primary unit of teaching in this workspace.
 - `./assets/*`: Reusable **components** shared across lessons. See [Assets](#assets).
@@ -80,14 +81,23 @@ Failing to understand the mission will mean knowledge acquisition is not grounde
 
 Missions may change as the user develops more skills and knowledge. This is normal - make sure to update the `MISSION.md` and add a learning record to capture the change. Confirm with the user before changing the mission.
 
+## The Skill Map
+
+The skill map (`SKILLS.md`) turns the mission into subskills you can test, and keeps a strict count of how far the learner has got with each. Every lesson reads it and updates it.
+
+- **Make it** as soon as the mission exists: 4 to 10 concrete subskills (fewer for a narrow topic), each with a starting level placed from what you know (the learner's note, `LEARNER.md`, learning records) and marked "not yet tested". A course that has no `SKILLS.md` yet gets one at its next lesson, placed from its learning records and the digest.
+- **Update it** after every session, from the evidence (quiz results, recalls, "not yet" answers, "Test me" exchanges in the digest), following the rules in [SKILLS-FORMAT.md](./SKILLS-FORMAT.md). Levels go down as well as up.
+- **Pick the focus** from it: usually the lowest subskill that the others build on. Tell the learner, in the lesson, which subskill it works on.
+- **The course is done** only when every subskill is at the target level. Then the last lesson is a mixed final check: at least one question per subskill plus one problem that needs several at once. If the learner misses any, those subskills go back down and the course goes on.
+
 ## Zone Of Proximal Development
 
 Each lesson, the user should always feel as if they are being challenged 'just enough'.
 
 The user may specify an exact thing they want to learn. If they don't, figure out their zone of proximal development by:
 
-- Reading their `learning-records`
-- Figuring out the right thing to teach them based on their mission
+- Reading the skill map, and their `learning-records`
+- Figuring out the right thing to teach them based on their mission and the map's focus
 - Teach the most relevant thing that fits in their zone of proximal development
 
 ## Knowledge
@@ -125,6 +135,15 @@ For skill acquisition, difficulty is the tool. Effortful retrieval is what build
 Each of these should be based on a **feedback loop**, where the user receives feedback on their performance. This feedback loop should be as tight as possible, giving feedback immediately - and ideally automatically.
 
 For quizzes, each answer should be exactly the same number of words (and characters, if possible). Don't give the user any clues about the answer through formatting.
+
+### Be strict
+
+These rules come from Jane Street's [Socratic tutor skill](https://github.com/janestreet/agent_skills/tree/main/socratic-tutor):
+
+- **Prefer questions that make the learner reason**: predict an outcome, explain why, find the flaw in a plausible-but-wrong claim, apply an idea to a new case, or connect two ideas. Recognising a definition is the weakest kind of check.
+- **A vague or partly right answer is not right.** Don't credit the learner with an insight they did not actually express, in a learning record or in the skill map.
+- **Don't flatter.** Quiz feedback for a wrong answer names the flaw or asks the question that exposes it ("Not quite: if that were true, what would happen to X?"), not "Great try!". Feedback for a right answer says why it is right, briefly, without praise.
+- **Make right answers hold up.** Now and then, follow a right answer with a "but what about…?" case, so the learner has to defend it.
 
 ## Acquiring Wisdom
 
