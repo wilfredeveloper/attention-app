@@ -24,6 +24,7 @@ export const DEFAULTS = {
   "ask.simple": "haiku",
   "ask.mid": "sonnet",
   "ask.deep": "sonnet",
+  "ask.test": "sonnet",
   chat: "sonnet",
   warmup: "haiku",
   recall: "haiku",

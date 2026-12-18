@@ -9,8 +9,9 @@ const safeStorage = createJSONStorage(() =>
     : { getItem: () => null, setItem: () => {}, removeItem: () => {} },
 );
 
-export type TutorLevel = "simple" | "mid" | "deep";
-export const LEVEL_LABEL: Record<TutorLevel, string> = { simple: "Simple", mid: "Mid", deep: "Deep" };
+// "test" is not a depth: the tutor asks the learner questions about the passage instead of explaining it (/api/ask).
+export type TutorLevel = "simple" | "mid" | "deep" | "test";
+export const LEVEL_LABEL: Record<TutorLevel, string> = { simple: "Simple", mid: "Mid", deep: "Deep", test: "Test me" };
 
 export type TutorTurn = { q: string; a: string; at: number };
 

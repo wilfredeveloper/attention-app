@@ -2,7 +2,7 @@
 //
 //   node scripts/digest.mjs <course> [--since YYYY-MM-DD]
 //
-// Reads <LEARNING>/<course>/app-data/events.jsonl, tutor.json and canvas/*.json, writes
+// Reads <LEARNING>/<course>/app-data/events.jsonl, tutor.json (questions, and "Test me" exchanges) and canvas/*.json, writes
 // app-data/digest.md and prints its path. <LEARNING> is $LEARNING_DIR or the learning folder beside the app.
 // Missing files, bad lines and unknown event kinds are skipped. Every list is capped.
 
@@ -233,12 +233,12 @@ const norm = (s) => one(s).toLowerCase();
 const asked = new Set();
 const questions = [];
 for (const e of events)
-  if (e.kind === "ask" && str(e.text)) {
+  if (e.kind === "ask" && str(e.text) && e.level !== "test") { // a "Test me" answer is not a question; see section 3b
     asked.add(e.lesson + "\0" + norm(e.text));
     questions.push({ ms: e.ms, text: e.text, term: str(e.term) ? e.term : null, lesson: e.lesson, section: str(e.section) ? e.section : "" });
   }
 for (const t of threads)
-  for (const turn of t.turns) {
+  for (const turn of t.level === "test" ? [] : t.turns) {
     if (!turn || !str(turn.q) || typeof turn.at !== "number" || turn.at < since) continue;
     if (asked.has((t.lesson ?? "?") + "\0" + norm(turn.q))) continue;
     questions.push({ ms: turn.at, text: turn.q, term: str(t.selection) && t.selection ? t.selection : null, lesson: t.lesson ?? "?", section: t.heading ?? "" });
@@ -253,6 +253,27 @@ if (questions.length) {
     }),
     "",
   );
+}
+
+// ---- 3b. "Test me" exchanges ----
+// The tutor questioned the learner on a passage (/api/ask, level "test"): its opening question, then each answer and reply.
+// Evidence for the skill map; the lesson run judges how they did.
+const tests = threads
+  .filter((t) => t.level === "test" && t.turns.length > 1 && t.turns.some((x) => (x?.at ?? 0) >= since))
+  .sort((a, b) => (b.turns.at(-1)?.at ?? 0) - (a.turns.at(-1)?.at ?? 0));
+if (tests.length) {
+  out.push("## “Test me” exchanges (the tutor asked, the learner answered)", "");
+  for (const t of tests.slice(0, 4)) {
+    const last = t.turns.at(-1)?.at;
+    out.push(`- On *${clip(one(t.selection ?? ""), 60)}*, ${where(t.lesson ?? "?", t.heading ?? "")}${last ? `, ${when(last)}` : ""}:`);
+    out.push(`  - Tutor: ${clip(one(t.turns[0].a ?? ""), 160)}`);
+    for (const turn of t.turns.slice(1, 7)) {
+      out.push(`  - Learner: “${clip(one(turn.q ?? ""), 160)}”`, `  - Tutor: ${clip(one(turn.a ?? ""), 160)}`);
+    }
+    if (t.turns.length > 7) out.push(`  - +${t.turns.length - 7} more answers`);
+  }
+  if (tests.length > 4) out.push(`- +${tests.length - 4} more`);
+  out.push("");
 }
 
 // ---- 4. notes ----

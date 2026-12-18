@@ -10,6 +10,7 @@ export const FEATURE_WHAT: Record<string, string> = {
   "ask.simple": "Reader tutor · simple",
   "ask.mid": "Reader tutor · mid",
   "ask.deep": "Reader tutor · deep",
+  "ask.test": "Reader tutor · test me",
   warmup: "Warm-up questions",
   recall: "Recall questions",
   gloss: "Lesson glossary",

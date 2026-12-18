@@ -11,7 +11,7 @@ export type Ev = Base & (
   | { kind: "read"; section: string; secs: number }
   | { kind: "explore"; term: string; from: string | null; section: string; context: string; card: string; seenBefore: boolean; level?: number } // level: depth the card opened at (absent = 1)
   | { kind: "deepen"; card: string; term: string; level: 1 | 2 | 3 | 4 }
-  | { kind: "ask"; term: string | null; section: string; text: string; level: "simple" | "mid" | "deep" }
+  | { kind: "ask"; term: string | null; section: string; text: string; level: "simple" | "mid" | "deep" | "test" }
   | { kind: "quiz"; section: string; q: string; right: boolean; first: boolean; fromGap: boolean; term?: string | null } // term: the gap a warm-up question tests (null = a section gap)
   | { kind: "lab"; section: string; lab: string; goal: boolean; detail: string } // a lesson's own editable lab (editlab.js)
   // "Steer live": what the learner did in the live lab opened from a highlight. section: where

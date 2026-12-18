@@ -26,7 +26,7 @@ const KINDS: Record<string, Record<string, (v: unknown) => boolean>> = {
   read: { section: str, secs: num },
   explore: { term: str, from: strOrNull, section: str, context: str, card: str, seenBefore: bool },
   deepen: { card: str, term: str, level: (v) => v === 1 || v === 2 || v === 3 || v === 4 },
-  ask: { term: strOrNull, section: str, text: str, level: (v) => v === "simple" || v === "mid" || v === "deep" },
+  ask: { term: strOrNull, section: str, text: str, level: (v) => v === "simple" || v === "mid" || v === "deep" || v === "test" },
   quiz: { section: str, q: str, right: bool, first: bool, fromGap: bool },
   lab: { section: str, lab: str, goal: bool, detail: str },
   done: { done: bool },

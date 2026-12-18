@@ -8,7 +8,7 @@ import { LEARNING } from "@/lib/paths";
 
 export type Call = {
   t: string;
-  feature: string; // "explain.1".."explain.4" | "ask.simple|mid|deep" | ...
+  feature: string; // "explain.1".."explain.4" | "ask.simple|mid|deep|test" | ...
   model: string;
   course: string;
   ms_first: number;
