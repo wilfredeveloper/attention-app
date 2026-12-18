@@ -17,7 +17,8 @@ import { spawn } from "node:child_process";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { FPS, FRAME_H, FRAME_W, MAX_SCENES, WATCH_SYSTEM, cleanSvg, held, parseScenes, vtt, watchPrompt, wavSeconds } from "../lib/watch.ts";
+import { FPS, FRAME_H, FRAME_W, MAX_SCENES, RECAP_SYSTEM, WATCH_SYSTEM, cleanSvg, held, parseScenes, vtt, watchPrompt, wavSeconds } from "../lib/watch.ts";
+import { recapPrompt } from "../lib/recap.ts";
 
 const KOKORO = process.env.KOKORO_DIR || path.resolve(import.meta.dirname, "..", "kokoro");
 const VOICE = "af_heart";
@@ -50,6 +51,7 @@ if (job.status !== "queued") {
 // prompt's START AT ONCE), first scene in about 10 s, uneven pictures.
 const EFFORT = ["low", "medium", "high"].includes(job.effort) ? job.effort : "high";
 const STREAM = EFFORT === "low"; // scenes play as they are made
+const SYSTEM = job.input.kind === "recap" ? RECAP_SYSTEM : WATCH_SYSTEM; // a recap tells a session-wide story; a watch explains one passage
 const startedAt = Date.now();
 let writing = Promise.resolve();
 /** Change the job and save it (saves run one after another). */
@@ -151,10 +153,10 @@ const script = () => new Promise((resolve) => {
   const child = spawn(
     "claude",
     [
-      "-p", watchPrompt(job.input),
+      "-p", job.input.kind === "recap" ? recapPrompt(job.input) : watchPrompt(job.input),
       "--model", job.model,
       "--effort", EFFORT,
-      "--system-prompt", STREAM ? WATCH_SYSTEM : WATCH_SYSTEM.split("\n\n").filter((p) => !p.startsWith("START AT ONCE")).join("\n\n"),
+      "--system-prompt", STREAM ? SYSTEM : SYSTEM.split("\n\n").filter((p) => !p.startsWith("START AT ONCE")).join("\n\n"),
       "--tools", "",
       "--strict-mcp-config",
       "--setting-sources", "",
